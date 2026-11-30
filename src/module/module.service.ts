@@ -13,6 +13,13 @@ export class ModuleService {
   ) {}
 
   async create(createModuleDto: CreateModuleDto) {
+    if (!createModuleDto.order) {
+      const lastModule = await this.moduleRepository.findOne({
+        where: { course_id: createModuleDto.course_id },
+        order: { order: 'DESC' },
+      });
+      createModuleDto.order = (lastModule?.order ?? 0) + 1;
+    }
     const mod = this.moduleRepository.create(createModuleDto);
     return await this.moduleRepository.save(mod);
   }
