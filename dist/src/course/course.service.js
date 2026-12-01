@@ -23,6 +23,27 @@ let CourseService = class CourseService {
         this.courseRepository = courseRepository;
         this.mentorRepository = mentorRepository;
     }
+    async onModuleInit() {
+        try {
+            const nullCourses = await this.courseRepository
+                .createQueryBuilder('c')
+                .where('c.order IS NULL')
+                .orderBy('c.created_at', 'DESC')
+                .getMany();
+            if (nullCourses.length > 0) {
+                const maxResult = await this.courseRepository
+                    .createQueryBuilder('c')
+                    .select('MAX(c.order)', 'max')
+                    .getRawOne();
+                let nextOrder = (Number(maxResult?.max) || 0) + 1;
+                for (const row of nullCourses) {
+                    await this.courseRepository.update(row.id, { order: nextOrder++ });
+                }
+            }
+        }
+        catch {
+        }
+    }
     async generateUniqueSlug(baseSlug, excludeId) {
         const cleanBase = (baseSlug || 'course')
             .toLowerCase()
@@ -44,6 +65,14 @@ let CourseService = class CourseService {
     }
     async create(createCourseDto) {
         const { mentor_ids, ...rest } = createCourseDto;
+        let assignedOrder = rest.order;
+        if (assignedOrder === undefined || assignedOrder === null) {
+            const maxResult = await this.courseRepository
+                .createQueryBuilder('c')
+                .select('MAX(c.order)', 'max')
+                .getRawOne();
+            assignedOrder = (Number(maxResult?.max) || 0) + 1;
+        }
         const rawSlug = rest.slug ||
             rest.title
                 .toLowerCase()
@@ -52,6 +81,7 @@ let CourseService = class CourseService {
         const slug = await this.generateUniqueSlug(rawSlug);
         const course = this.courseRepository.create({
             ...rest,
+            order: assignedOrder,
             slug,
             published_at: rest.status === course_entity_1.CourseStatus.PUBLISHED
                 ? new Date()
@@ -76,7 +106,7 @@ let CourseService = class CourseService {
             throw err;
         }
     }
-    async findAll(pageStr, limitStr, search, categoryId, status, level) {
+    async findAll(pageStr, limitStr, search, categoryId, status, level, order, sortOrder) {
         const page = parseInt(pageStr ?? '1', 10) || 1;
         const limit = parseInt(limitStr ?? '10', 10) || 10;
         const skip = (page - 1) * limit;
@@ -93,12 +123,16 @@ let CourseService = class CourseService {
         if (level) {
             where.level = level;
         }
+        if (order !== undefined && order !== '' && !isNaN(Number(order))) {
+            where.order = Number(order);
+        }
+        const orderDir = sortOrder?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
         const [items, total] = await this.courseRepository.findAndCount({
             where,
             relations: { category: true, mentors: { user: true } },
             skip,
             take: limit,
-            order: { created_at: 'DESC' },
+            order: { order: orderDir, created_at: 'DESC' },
         });
         return {
             items,

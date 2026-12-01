@@ -100,6 +100,9 @@ export class Batch {
   @Column({ nullable: true })
   fb_group_link: string;
 
+  @Column({ type: 'int', nullable: true })
+  order: number;
+
   @CreateDateColumn()
   created_at: Date;
 

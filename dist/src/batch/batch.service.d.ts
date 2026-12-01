@@ -11,7 +11,7 @@ export declare class BatchService implements OnModuleInit {
     private generateUniqueCode;
     create(createBatchDto: CreateBatchDto): Promise<Batch>;
     launch(createBatchDto: CreateBatchDto): Promise<Batch>;
-    findAll(pageStr?: string, limitStr?: string, search?: string, courseId?: string, status?: string, mode?: string, mentorId?: string): Promise<{
+    findAll(pageStr?: string, limitStr?: string, search?: string, courseId?: string, status?: string, mode?: string, mentorId?: string, order?: string, sortOrder?: string): Promise<{
         items: Batch[];
         total: number;
         page: number;

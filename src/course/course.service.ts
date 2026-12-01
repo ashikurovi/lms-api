@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, In } from 'typeorm';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -7,13 +7,36 @@ import { Course, CourseStatus } from './entities/course.entity';
 import { Mentor } from '../mentors/entities/mentor.entity';
 
 @Injectable()
-export class CourseService {
+export class CourseService implements OnModuleInit {
   constructor(
     @InjectRepository(Course)
     private courseRepository: Repository<Course>,
     @InjectRepository(Mentor)
     private mentorRepository: Repository<Mentor>,
   ) {}
+
+  async onModuleInit() {
+    try {
+      const nullCourses = await this.courseRepository
+        .createQueryBuilder('c')
+        .where('c.order IS NULL')
+        .orderBy('c.created_at', 'DESC')
+        .getMany();
+
+      if (nullCourses.length > 0) {
+        const maxResult = await this.courseRepository
+          .createQueryBuilder('c')
+          .select('MAX(c.order)', 'max')
+          .getRawOne();
+        let nextOrder = (Number(maxResult?.max) || 0) + 1;
+        for (const row of nullCourses) {
+          await this.courseRepository.update(row.id, { order: nextOrder++ });
+        }
+      }
+    } catch {
+      // Ignore if table not yet created
+    }
+  }
 
   private async generateUniqueSlug(baseSlug: string, excludeId?: string): Promise<string> {
     const cleanBase = (baseSlug || 'course')
@@ -42,6 +65,15 @@ export class CourseService {
   async create(createCourseDto: CreateCourseDto) {
     const { mentor_ids, ...rest } = createCourseDto;
 
+    let assignedOrder = rest.order;
+    if (assignedOrder === undefined || assignedOrder === null) {
+      const maxResult = await this.courseRepository
+        .createQueryBuilder('c')
+        .select('MAX(c.order)', 'max')
+        .getRawOne();
+      assignedOrder = (Number(maxResult?.max) || 0) + 1;
+    }
+
     const rawSlug =
       rest.slug ||
       rest.title
@@ -53,6 +85,7 @@ export class CourseService {
 
     const course = this.courseRepository.create({
       ...rest,
+      order: assignedOrder,
       slug,
       published_at:
         rest.status === CourseStatus.PUBLISHED
@@ -89,6 +122,8 @@ export class CourseService {
     categoryId?: string,
     status?: string,
     level?: string,
+    order?: string,
+    sortOrder?: string,
   ) {
     const page = parseInt(pageStr ?? '1', 10) || 1;
     const limit = parseInt(limitStr ?? '10', 10) || 10;
@@ -108,13 +143,18 @@ export class CourseService {
     if (level) {
       where.level = level;
     }
+    if (order !== undefined && order !== '' && !isNaN(Number(order))) {
+      where.order = Number(order);
+    }
+
+    const orderDir = sortOrder?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
 
     const [items, total] = await this.courseRepository.findAndCount({
       where,
       relations: { category: true, mentors: { user: true } },
       skip,
       take: limit,
-      order: { created_at: 'DESC' },
+      order: { order: orderDir, created_at: 'DESC' },
     });
 
     return {

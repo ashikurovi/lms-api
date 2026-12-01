@@ -9,6 +9,7 @@ import {
   Min,
   IsNumber,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { BatchStatus, BatchMode, ClassType } from '../entities/batch.entity';
 
 export class CreateBatchDto {
@@ -74,4 +75,10 @@ export class CreateBatchDto {
   @IsOptional()
   @IsString()
   fb_group_link?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  order?: number;
 }

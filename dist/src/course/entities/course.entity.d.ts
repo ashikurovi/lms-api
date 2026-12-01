@@ -40,6 +40,7 @@ export declare class Course {
     duration_unit: DurationUnit;
     status: CourseStatus;
     visibility: CourseVisibility;
+    order: number;
     mentors: Mentor[];
     modules: CourseModule[];
     batches: Batch[];

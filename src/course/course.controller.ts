@@ -44,6 +44,8 @@ export class CourseController {
     @Query('category_id') categoryId?: string,
     @Query('status') status?: string,
     @Query('level') level?: string,
+    @Query('order') order?: string,
+    @Query('sort_order') sortOrder?: string,
   ) {
     const data = await this.courseService.findAll(
       page,
@@ -52,6 +54,8 @@ export class CourseController {
       categoryId,
       status,
       level,
+      order,
+      sortOrder,
     );
     return {
       statusCode: HttpStatus.OK,

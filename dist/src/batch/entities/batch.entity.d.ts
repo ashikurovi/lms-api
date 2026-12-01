@@ -36,6 +36,7 @@ export declare class Batch {
     price: number;
     discount_price: number;
     fb_group_link: string;
+    order: number;
     created_at: Date;
     updated_at: Date;
     deleted_at: Date;

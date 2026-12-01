@@ -56,6 +56,8 @@ export class BatchController {
     @Query('status') status?: string,
     @Query('mode') mode?: string,
     @Query('mentor_id') mentorId?: string,
+    @Query('order') order?: string,
+    @Query('sort_order') sortOrder?: string,
   ) {
     const data = await this.batchService.findAll(
       page,
@@ -65,6 +67,8 @@ export class BatchController {
       status,
       mode,
       mentorId,
+      order,
+      sortOrder,
     );
     return {
       statusCode: HttpStatus.OK,

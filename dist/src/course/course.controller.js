@@ -34,8 +34,8 @@ let CourseController = class CourseController {
             data,
         };
     }
-    async findAll(page, limit, search, categoryId, status, level) {
-        const data = await this.courseService.findAll(page, limit, search, categoryId, status, level);
+    async findAll(page, limit, search, categoryId, status, level, order, sortOrder) {
+        const data = await this.courseService.findAll(page, limit, search, categoryId, status, level, order, sortOrder);
         return {
             statusCode: common_1.HttpStatus.OK,
             message: 'Courses retrieved successfully',
@@ -85,8 +85,10 @@ __decorate([
     __param(3, (0, common_1.Query)('category_id')),
     __param(4, (0, common_1.Query)('status')),
     __param(5, (0, common_1.Query)('level')),
+    __param(6, (0, common_1.Query)('order')),
+    __param(7, (0, common_1.Query)('sort_order')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String]),
     __metadata("design:returntype", Promise)
 ], CourseController.prototype, "findAll", null);
 __decorate([

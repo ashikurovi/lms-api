@@ -7,8 +7,10 @@ import {
   IsUUID,
   IsDateString,
   IsArray,
+  IsInt,
   Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import {
   CourseLevel,
   DurationUnit,
@@ -83,4 +85,10 @@ export class CreateCourseDto {
   @IsArray()
   @IsUUID('4', { each: true })
   mentor_ids?: string[];
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  order?: number;
 }

@@ -15,7 +15,7 @@ export declare class BatchController {
         message: string;
         data: import("./entities/batch.entity").Batch;
     }>;
-    findAll(page?: string, limit?: string, search?: string, courseId?: string, status?: string, mode?: string, mentorId?: string): Promise<{
+    findAll(page?: string, limit?: string, search?: string, courseId?: string, status?: string, mode?: string, mentorId?: string, order?: string, sortOrder?: string): Promise<{
         statusCode: HttpStatus;
         message: string;
         data: {

@@ -122,6 +122,10 @@ __decorate([
     __metadata("design:type", String)
 ], Batch.prototype, "fb_group_link", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Number)
+], Batch.prototype, "order", void 0);
+__decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)
 ], Batch.prototype, "created_at", void 0);

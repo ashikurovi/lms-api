@@ -1,15 +1,17 @@
+import { OnModuleInit } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { Course, CourseStatus } from './entities/course.entity';
 import { Mentor } from '../mentors/entities/mentor.entity';
-export declare class CourseService {
+export declare class CourseService implements OnModuleInit {
     private courseRepository;
     private mentorRepository;
     constructor(courseRepository: Repository<Course>, mentorRepository: Repository<Mentor>);
+    onModuleInit(): Promise<void>;
     private generateUniqueSlug;
     create(createCourseDto: CreateCourseDto): Promise<Course>;
-    findAll(pageStr?: string, limitStr?: string, search?: string, categoryId?: string, status?: string, level?: string): Promise<{
+    findAll(pageStr?: string, limitStr?: string, search?: string, categoryId?: string, status?: string, level?: string, order?: string, sortOrder?: string): Promise<{
         items: Course[];
         total: number;
         page: number;
@@ -33,6 +35,7 @@ export declare class CourseService {
         status?: CourseStatus;
         visibility?: import("./entities/course.entity").CourseVisibility;
         published_at?: string;
+        order?: number;
     } & {
         slug: string;
         published_at: Date;

@@ -42,8 +42,8 @@ let BatchController = class BatchController {
             data,
         };
     }
-    async findAll(page, limit, search, courseId, status, mode, mentorId) {
-        const data = await this.batchService.findAll(page, limit, search, courseId, status, mode, mentorId);
+    async findAll(page, limit, search, courseId, status, mode, mentorId, order, sortOrder) {
+        const data = await this.batchService.findAll(page, limit, search, courseId, status, mode, mentorId, order, sortOrder);
         return {
             statusCode: common_1.HttpStatus.OK,
             message: 'Batches retrieved successfully',
@@ -102,8 +102,10 @@ __decorate([
     __param(4, (0, common_1.Query)('status')),
     __param(5, (0, common_1.Query)('mode')),
     __param(6, (0, common_1.Query)('mentor_id')),
+    __param(7, (0, common_1.Query)('order')),
+    __param(8, (0, common_1.Query)('sort_order')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, String, String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, String, String, String, String, String, String]),
     __metadata("design:returntype", Promise)
 ], BatchController.prototype, "findAll", null);
 __decorate([

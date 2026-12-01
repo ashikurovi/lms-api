@@ -20,6 +20,27 @@ export class BatchService implements OnModuleInit {
     } catch {
       // Ignored if type already updated
     }
+
+    try {
+      const nullBatches = await this.batchRepository
+        .createQueryBuilder('b')
+        .where('b.order IS NULL')
+        .orderBy('b.created_at', 'DESC')
+        .getMany();
+
+      if (nullBatches.length > 0) {
+        const maxResult = await this.batchRepository
+          .createQueryBuilder('b')
+          .select('MAX(b.order)', 'max')
+          .getRawOne();
+        let nextOrder = (Number(maxResult?.max) || 0) + 1;
+        for (const row of nullBatches) {
+          await this.batchRepository.update(row.id, { order: nextOrder++ });
+        }
+      }
+    } catch {
+      // Ignore if table not yet created
+    }
   }
 
   private async safelySaveBatch(batch: Batch, fallbackCodePrefix: string): Promise<Batch> {
@@ -93,10 +114,20 @@ export class BatchService implements OnModuleInit {
       ...rest
     } = createBatchDto;
 
+    let assignedOrder = rest.order;
+    if (assignedOrder === undefined || assignedOrder === null) {
+      const maxResult = await this.batchRepository
+        .createQueryBuilder('b')
+        .select('MAX(b.order)', 'max')
+        .getRawOne();
+      assignedOrder = (Number(maxResult?.max) || 0) + 1;
+    }
+
     const uniqueCode = await this.generateUniqueCode(createBatchDto.code || createBatchDto.name || 'BATCH');
 
     const batchData: DeepPartial<Batch> = {
       ...rest,
+      order: assignedOrder,
       code: uniqueCode,
       start_date: new Date(start_date),
       end_date: new Date(end_date),
@@ -121,10 +152,20 @@ export class BatchService implements OnModuleInit {
       ...rest
     } = createBatchDto;
 
+    let assignedOrder = rest.order;
+    if (assignedOrder === undefined || assignedOrder === null) {
+      const maxResult = await this.batchRepository
+        .createQueryBuilder('b')
+        .select('MAX(b.order)', 'max')
+        .getRawOne();
+      assignedOrder = (Number(maxResult?.max) || 0) + 1;
+    }
+
     const uniqueCode = await this.generateUniqueCode(createBatchDto.code || createBatchDto.name || 'BATCH');
 
     const batchData: DeepPartial<Batch> = {
       ...rest,
+      order: assignedOrder,
       code: uniqueCode,
       start_date: new Date(start_date),
       end_date: new Date(end_date),
@@ -161,6 +202,8 @@ export class BatchService implements OnModuleInit {
     status?: string,
     mode?: string,
     mentorId?: string,
+    order?: string,
+    sortOrder?: string,
   ) {
     const page = parseInt(pageStr ?? '1', 10) || 1;
     const limit = parseInt(limitStr ?? '10', 10) || 10;
@@ -187,13 +230,18 @@ export class BatchService implements OnModuleInit {
         },
       };
     }
+    if (order !== undefined && order !== '' && !isNaN(Number(order))) {
+      where.order = Number(order);
+    }
+
+    const orderDir = sortOrder?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
 
     const [items, total] = await this.batchRepository.findAndCount({
       where,
       relations: { course: true },
       skip,
       take: limit,
-      order: { created_at: 'DESC' },
+      order: { order: orderDir, created_at: 'DESC' },
     });
 
     return {

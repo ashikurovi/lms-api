@@ -109,6 +109,9 @@ export class Course {
   })
   visibility: CourseVisibility;
 
+  @Column({ type: 'int', nullable: true })
+  order: number;
+
   @ManyToMany(() => Mentor, { eager: false, onDelete: 'CASCADE' })
   @JoinTable({
     name: 'course_mentors',

@@ -15,4 +15,5 @@ export declare class CreateBatchDto {
     price?: number;
     discount_price?: number;
     fb_group_link?: string;
+    order?: number;
 }

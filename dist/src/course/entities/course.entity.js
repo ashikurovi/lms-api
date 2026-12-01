@@ -125,6 +125,10 @@ __decorate([
     __metadata("design:type", String)
 ], Course.prototype, "visibility", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Number)
+], Course.prototype, "order", void 0);
+__decorate([
     (0, typeorm_1.ManyToMany)(() => mentor_entity_1.Mentor, { eager: false, onDelete: 'CASCADE' }),
     (0, typeorm_1.JoinTable)({
         name: 'course_mentors',

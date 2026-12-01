@@ -16,4 +16,5 @@ export declare class CreateCourseDto {
     visibility?: CourseVisibility;
     published_at?: string;
     mentor_ids?: string[];
+    order?: number;
 }

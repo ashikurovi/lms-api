@@ -27,6 +27,25 @@ let BatchService = class BatchService {
         }
         catch {
         }
+        try {
+            const nullBatches = await this.batchRepository
+                .createQueryBuilder('b')
+                .where('b.order IS NULL')
+                .orderBy('b.created_at', 'DESC')
+                .getMany();
+            if (nullBatches.length > 0) {
+                const maxResult = await this.batchRepository
+                    .createQueryBuilder('b')
+                    .select('MAX(b.order)', 'max')
+                    .getRawOne();
+                let nextOrder = (Number(maxResult?.max) || 0) + 1;
+                for (const row of nullBatches) {
+                    await this.batchRepository.update(row.id, { order: nextOrder++ });
+                }
+            }
+        }
+        catch {
+        }
     }
     async safelySaveBatch(batch, fallbackCodePrefix) {
         try {
@@ -77,9 +96,18 @@ let BatchService = class BatchService {
     }
     async create(createBatchDto) {
         const { start_date, end_date, registration_start, registration_end, ...rest } = createBatchDto;
+        let assignedOrder = rest.order;
+        if (assignedOrder === undefined || assignedOrder === null) {
+            const maxResult = await this.batchRepository
+                .createQueryBuilder('b')
+                .select('MAX(b.order)', 'max')
+                .getRawOne();
+            assignedOrder = (Number(maxResult?.max) || 0) + 1;
+        }
         const uniqueCode = await this.generateUniqueCode(createBatchDto.code || createBatchDto.name || 'BATCH');
         const batchData = {
             ...rest,
+            order: assignedOrder,
             code: uniqueCode,
             start_date: new Date(start_date),
             end_date: new Date(end_date),
@@ -95,9 +123,18 @@ let BatchService = class BatchService {
     }
     async launch(createBatchDto) {
         const { start_date, end_date, registration_start, registration_end, ...rest } = createBatchDto;
+        let assignedOrder = rest.order;
+        if (assignedOrder === undefined || assignedOrder === null) {
+            const maxResult = await this.batchRepository
+                .createQueryBuilder('b')
+                .select('MAX(b.order)', 'max')
+                .getRawOne();
+            assignedOrder = (Number(maxResult?.max) || 0) + 1;
+        }
         const uniqueCode = await this.generateUniqueCode(createBatchDto.code || createBatchDto.name || 'BATCH');
         const batchData = {
             ...rest,
+            order: assignedOrder,
             code: uniqueCode,
             start_date: new Date(start_date),
             end_date: new Date(end_date),
@@ -122,7 +159,7 @@ let BatchService = class BatchService {
         const batch = this.batchRepository.create(batchData);
         return await this.safelySaveBatch(batch, uniqueCode);
     }
-    async findAll(pageStr, limitStr, search, courseId, status, mode, mentorId) {
+    async findAll(pageStr, limitStr, search, courseId, status, mode, mentorId, order, sortOrder) {
         const page = parseInt(pageStr ?? '1', 10) || 1;
         const limit = parseInt(limitStr ?? '10', 10) || 10;
         const skip = (page - 1) * limit;
@@ -146,12 +183,16 @@ let BatchService = class BatchService {
                 },
             };
         }
+        if (order !== undefined && order !== '' && !isNaN(Number(order))) {
+            where.order = Number(order);
+        }
+        const orderDir = sortOrder?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
         const [items, total] = await this.batchRepository.findAndCount({
             where,
             relations: { course: true },
             skip,
             take: limit,
-            order: { created_at: 'DESC' },
+            order: { order: orderDir, created_at: 'DESC' },
         });
         return {
             items,

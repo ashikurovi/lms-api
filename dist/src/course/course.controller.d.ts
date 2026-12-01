@@ -10,7 +10,7 @@ export declare class CourseController {
         message: string;
         data: import("./entities/course.entity").Course;
     }>;
-    findAll(page?: string, limit?: string, search?: string, categoryId?: string, status?: string, level?: string): Promise<{
+    findAll(page?: string, limit?: string, search?: string, categoryId?: string, status?: string, level?: string, order?: string, sortOrder?: string): Promise<{
         statusCode: HttpStatus;
         message: string;
         data: {
@@ -45,6 +45,7 @@ export declare class CourseController {
             status?: import("./entities/course.entity").CourseStatus;
             visibility?: import("./entities/course.entity").CourseVisibility;
             published_at?: string;
+            order?: number;
         } & {
             slug: string;
             published_at: Date;
