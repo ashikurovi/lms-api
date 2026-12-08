@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const batch_entity_1 = require("./entities/batch.entity");
+const sort_curriculum_1 = require("../common/utils/sort-curriculum");
 let BatchService = class BatchService {
     constructor(batchRepository) {
         this.batchRepository = batchRepository;
@@ -230,6 +231,7 @@ let BatchService = class BatchService {
         if (!batch) {
             throw new common_1.NotFoundException(`Batch with identifier ${idOrCodeOrSlug} not found`);
         }
+        (0, sort_curriculum_1.sortCourseCurriculum)(batch.course);
         return batch;
     }
     async update(id, updateBatchDto) {

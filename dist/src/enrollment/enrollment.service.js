@@ -21,6 +21,7 @@ const installment_entity_1 = require("../installment/entities/installment.entity
 const payment_entity_1 = require("../payments/entities/payment.entity");
 const batch_entity_1 = require("../batch/entities/batch.entity");
 const lesson_progress_entity_1 = require("../lesson/entities/lesson-progress.entity");
+const sort_curriculum_1 = require("../common/utils/sort-curriculum");
 let EnrollmentService = class EnrollmentService {
     constructor(enrollmentRepository, installmentRepository, lessonProgressRepository, dataSource) {
         this.enrollmentRepository = enrollmentRepository;
@@ -229,6 +230,7 @@ let EnrollmentService = class EnrollmentService {
             take: limit,
             order: { created_at: 'DESC' },
         });
+        items.forEach((enr) => (0, sort_curriculum_1.sortCourseCurriculum)(enr.batch?.course));
         return {
             items,
             total,
@@ -258,6 +260,7 @@ let EnrollmentService = class EnrollmentService {
         if (!enrollment) {
             throw new common_1.NotFoundException(`Enrollment with ID ${id} not found`);
         }
+        (0, sort_curriculum_1.sortCourseCurriculum)(enrollment.batch?.course);
         return enrollment;
     }
     async findByStudentAndBatch(studentId, batchId) {
@@ -281,6 +284,7 @@ let EnrollmentService = class EnrollmentService {
         if (!enrollment) {
             throw new common_1.NotFoundException(`Enrollment for student ${studentId} in batch ${batchId} not found`);
         }
+        (0, sort_curriculum_1.sortCourseCurriculum)(enrollment.batch?.course);
         return enrollment;
     }
     async findAllByStudent(studentId) {
@@ -307,6 +311,7 @@ let EnrollmentService = class EnrollmentService {
         });
         enrollments.forEach(enr => {
             enr.lesson_progress = progresses;
+            (0, sort_curriculum_1.sortCourseCurriculum)(enr.batch?.course);
         });
         return enrollments;
     }

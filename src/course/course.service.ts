@@ -51,6 +51,7 @@ export class CourseService implements OnModuleInit {
       const existing = await this.courseRepository.findOne({
         where: { slug: candidate },
         select: { id: true, slug: true },
+        withDeleted: true,
       });
 
       if (!existing || (excludeId && existing.id === excludeId)) {

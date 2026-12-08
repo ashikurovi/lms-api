@@ -55,6 +55,7 @@ let CourseService = class CourseService {
             const existing = await this.courseRepository.findOne({
                 where: { slug: candidate },
                 select: { id: true, slug: true },
+                withDeleted: true,
             });
             if (!existing || (excludeId && existing.id === excludeId)) {
                 return candidate;
