@@ -4,6 +4,7 @@ import { Repository, ILike, DeepPartial } from 'typeorm';
 import { CreateBatchDto } from './dto/create-batch.dto';
 import { UpdateBatchDto } from './dto/update-batch.dto';
 import { Batch, BatchStatus, ClassType } from './entities/batch.entity';
+import { sortCourseCurriculum } from '../common/utils/sort-curriculum';
 
 @Injectable()
 export class BatchService implements OnModuleInit {
@@ -282,6 +283,7 @@ export class BatchService implements OnModuleInit {
     if (!batch) {
       throw new NotFoundException(`Batch with identifier ${idOrCodeOrSlug} not found`);
     }
+    sortCourseCurriculum(batch.course);
     return batch;
   }
 

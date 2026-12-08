@@ -17,6 +17,7 @@ import { Payment, PaymentStatus, PaymentGateway, PaymentEnvironment } from '../p
 import { Batch } from '../batch/entities/batch.entity';
 
 import { LessonProgress } from '../lesson/entities/lesson-progress.entity';
+import { sortCourseCurriculum } from '../common/utils/sort-curriculum';
 
 @Injectable()
 export class EnrollmentService {
@@ -306,6 +307,8 @@ export class EnrollmentService {
       order: { created_at: 'DESC' },
     });
 
+    items.forEach((enr) => sortCourseCurriculum(enr.batch?.course));
+
     return {
       items,
       total,
@@ -338,6 +341,7 @@ export class EnrollmentService {
       throw new NotFoundException(`Enrollment with ID ${id} not found`);
     }
 
+    sortCourseCurriculum(enrollment.batch?.course);
     return enrollment;
   }
 
@@ -364,6 +368,7 @@ export class EnrollmentService {
       throw new NotFoundException(`Enrollment for student ${studentId} in batch ${batchId} not found`);
     }
 
+    sortCourseCurriculum(enrollment.batch?.course);
     return enrollment;
   }
 
@@ -393,6 +398,7 @@ export class EnrollmentService {
 
     enrollments.forEach(enr => {
       (enr as any).lesson_progress = progresses;
+      sortCourseCurriculum(enr.batch?.course);
     });
 
     return enrollments;
