@@ -29,12 +29,20 @@ __decorate([
     __metadata("design:type", String)
 ], Review.prototype, "comment", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => student_entity_1.Student),
+    (0, typeorm_1.Column)({ type: 'uuid', nullable: true }),
+    __metadata("design:type", String)
+], Review.prototype, "studentId", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => student_entity_1.Student, { nullable: true, onDelete: 'SET NULL' }),
     (0, typeorm_1.JoinColumn)({ name: 'studentId' }),
     __metadata("design:type", student_entity_1.Student)
 ], Review.prototype, "student", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => batch_entity_1.Batch),
+    (0, typeorm_1.Column)({ type: 'uuid', nullable: true }),
+    __metadata("design:type", String)
+], Review.prototype, "batchId", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => batch_entity_1.Batch, { nullable: true, onDelete: 'SET NULL' }),
     (0, typeorm_1.JoinColumn)({ name: 'batchId' }),
     __metadata("design:type", batch_entity_1.Batch)
 ], Review.prototype, "batch", void 0);

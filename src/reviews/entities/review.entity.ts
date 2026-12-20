@@ -21,11 +21,17 @@ export class Review {
   @Column({ type: 'text' })
   comment: string;
 
-  @ManyToOne(() => Student)
+  @Column({ type: 'uuid', nullable: true })
+  studentId: string | null;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => Batch)
+  @Column({ type: 'uuid', nullable: true })
+  batchId: string | null;
+
+  @ManyToOne(() => Batch, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'batchId' })
   batch: Batch;
 

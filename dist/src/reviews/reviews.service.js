@@ -26,7 +26,10 @@ let ReviewsService = class ReviewsService {
         return await this.reviewRepository.save(review);
     }
     async findAll() {
-        return await this.reviewRepository.find({ relations: { student: true, batch: true } });
+        return await this.reviewRepository.find({
+            relations: { student: true, batch: true },
+            order: { createdAt: 'DESC' },
+        });
     }
     async findOne(id) {
         const review = await this.reviewRepository.findOne({ where: { id }, relations: { student: true, batch: true } });
@@ -38,6 +41,16 @@ let ReviewsService = class ReviewsService {
     async update(id, updateReviewDto) {
         const review = await this.findOne(id);
         Object.assign(review, updateReviewDto);
+        if (updateReviewDto.studentId !== undefined) {
+            review.student = updateReviewDto.studentId
+                ? { id: updateReviewDto.studentId }
+                : null;
+        }
+        if (updateReviewDto.batchId !== undefined) {
+            review.batch = updateReviewDto.batchId
+                ? { id: updateReviewDto.batchId }
+                : null;
+        }
         return await this.reviewRepository.save(review);
     }
     async remove(id) {

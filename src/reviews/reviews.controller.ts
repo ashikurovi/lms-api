@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('reviews')
 export class ReviewsController {
@@ -12,11 +13,13 @@ export class ReviewsController {
     return this.reviewsService.create(createReviewDto);
   }
 
+  @Public()
   @Get()
   findAll() {
     return this.reviewsService.findAll();
   }
 
+  @Public()
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.reviewsService.findOne(id);
